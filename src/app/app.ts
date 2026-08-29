@@ -24,6 +24,17 @@ interface ProcessStep {
   description: string;
 }
 
+interface PortfolioItem {
+  title: string;
+  category: string;
+  review: string;
+  reviewer: string;
+  rating: number;
+  href?: string;
+  preview: 'cargo' | 'tiffin' | 'brochure';
+  status: string;
+}
+
 @Component({
   selector: 'app-root',
   styleUrl: './app.css',
@@ -38,6 +49,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   protected readonly navLinks = [
     { label: 'Services', href: '#services' },
+    { label: 'Work', href: '#work' },
     { label: 'About', href: '#about' },
     { label: 'Process', href: '#process' },
     { label: 'Contact', href: '#contact' },
@@ -136,6 +148,43 @@ export class App implements AfterViewInit, OnDestroy {
       step: '04',
       title: 'Launch & Support',
       description: 'We deploy, optimize, and provide ongoing support to ensure long-term success.',
+    },
+  ];
+
+  protected readonly starRatings = [1, 2, 3, 4, 5];
+
+  protected readonly portfolioItems: PortfolioItem[] = [
+    {
+      title: 'Global Cargo Forwarders',
+      category: 'Logistics & Freight',
+      review:
+        'A confident digital presence for a logistics team moving shipments across borders.',
+      reviewer: 'Devanjana Mukherjee, Director',
+      rating: 5,
+      href: 'https://globelcargoforwerder.com/',
+      preview: 'cargo',
+      status: 'Live project',
+    },
+    {
+      title: 'Tiffin Service',
+      category: 'Food & Delivery',
+      review:
+        'A warm, conversion-focused experience that made our home-food delivery feel premium and easy to trust.',
+      reviewer: 'Sagar Bose, Founder',
+      rating: 5,
+      href: 'https://tiffin-service-nbxdyptoq-1906349-kiitacins-projects.vercel.app/',
+      preview: 'tiffin',
+      status: 'Live project',
+    },
+    {
+      title: 'Brand Brochure',
+      category: 'Print & Brand Design',
+      review:
+        'A polished brochure that brings our brand story together beautifully across every page.',
+      reviewer: 'Krishna Chaubey, Managing Director',
+      rating: 5,
+      preview: 'brochure',
+      status: 'Selected work',
     },
   ];
 

@@ -1,0 +1,9 @@
+{
+  "assets": [
+    {
+      "source": "assets-local/Brochure_screenshot1.png",
+      "target": "public/Brochure_screenshot1.png",
+      "envUrl": "BROCHURE_SCREENSHOT_URL"
+    }
+  ]
+}

@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "assets:sync": "node scripts/sync-public-assets.mjs",
+    "prestart": "npm run assets:sync",
     "start": "ng serve",
+    "prebuild": "npm run assets:sync",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"

@@ -318,6 +318,145 @@
   </div>
 </section>
 
+<!-- Selected Work Section -->
+<section id="work" class="relative py-24 sm:py-32 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-16 reveal">
+      <div>
+        <span class="inline-block text-krypton-400 text-sm font-semibold uppercase tracking-widest mb-4">Selected Work</span>
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
+          Built to be <span class="text-gradient">remembered</span>
+        </h2>
+        <p class="max-w-2xl text-slate-400 text-lg">
+          A glimpse at the digital experiences and brand systems we have shaped for ambitious teams.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-sm text-slate-500">
+        <span class="w-2 h-2 rounded-full bg-krypton-400 animate-pulse"></span>
+        Real projects, live links
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
+      @for (project of portfolioItems; track project.title) {
+        <article class="glass glass-hover rounded-2xl overflow-hidden reveal group flex flex-col">
+          <div class="relative aspect-[16/10] overflow-hidden bg-space-800">
+            @switch (project.preview) {
+              @case ('cargo') {
+                <div class="absolute inset-0 bg-[#0b1428] p-6 flex flex-col justify-between">
+                  <div class="flex items-center gap-2 text-white font-display font-bold text-sm">
+                    <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">GC</span>
+                    Global Cargo Forwarders
+                  </div>
+                  <div>
+                    <span class="inline-block text-orange-400 text-[10px] font-bold tracking-widest mb-3">GLOBAL LOGISTICS PARTNER</span>
+                    <div class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">Moving Shipments.<br /><span class="text-orange-400">Building Trust.</span></div>
+                  </div>
+                </div>
+              }
+              @case ('tiffin') {
+                <div class="absolute inset-0 bg-[#fff7ed] p-6 flex flex-col justify-between">
+                  <div class="flex items-center justify-between text-[#713f12] font-display font-bold text-sm">
+                    <span>Tiffin Service</span>
+                    <span class="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center">TS</span>
+                  </div>
+                  <div>
+                    <span class="text-orange-600 text-[10px] font-bold tracking-widest">HOME-STYLE MEALS</span>
+                    <div class="font-display text-2xl sm:text-3xl font-bold text-[#431407] leading-tight mt-2">Good food,<br />right on time.</div>
+                  </div>
+                </div>
+              }
+              @case ('brochure') {
+                <img
+                  src="Brochure_screenshot1.png"
+                  alt="Brand brochure design for Vidya International"
+                  class="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+              }
+            }
+            <div class="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-black/30 text-white text-[10px] uppercase tracking-wider backdrop-blur-sm">{{ project.status }}</div>
+          </div>
+          <div class="p-6 flex flex-col flex-1">
+            <div class="text-krypton-400 text-xs font-semibold uppercase tracking-widest mb-2">{{ project.category }}</div>
+            <h3 class="font-display text-xl font-semibold text-white mb-3">{{ project.title }}</h3>
+
+            <!-- Customer review -->
+            <div class="mb-4">
+              <div class="flex items-center gap-0.5 mb-2" [attr.aria-label]="project.rating + ' out of 5 stars'">
+                @for (star of starRatings; track star) {
+                  <svg
+                    class="w-4 h-4"
+                    [class.text-krypton-400]="star <= project.rating"
+                    [class.text-slate-600]="star > project.rating"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    aria-hidden="true"
+                  >
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                  </svg>
+                }
+              </div>
+              <blockquote class="relative">
+                <span class="text-krypton-400/60 text-2xl font-display leading-none absolute -top-1 -left-0.5" aria-hidden="true">&ldquo;</span>
+                <p class="text-slate-300 text-sm leading-relaxed pl-4 italic">{{ project.review }}</p>
+              </blockquote>
+              <footer class="mt-2 pl-4 text-xs text-slate-500">&mdash; {{ project.reviewer }}</footer>
+            </div>
+
+            @if (project.href) {
+              <a [href]="project.href" target="_blank" rel="noopener noreferrer" class="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-krypton-400 hover:text-krypton-300 transition-colors">
+                View live project
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            } @else {
+              <span class="mt-auto text-sm text-slate-500">Visual preview</span>
+            }
+          </div>
+        </article>
+      }
+
+      <!-- Many more projects card -->
+      <article class="glass rounded-2xl overflow-hidden reveal flex flex-col border border-dashed border-krypton-500/25 hover:border-krypton-500/50 transition-colors duration-300">
+        <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-space-800 via-krypton-950/40 to-space-900 flex items-center justify-center">
+          <div class="absolute inset-0 grid-bg opacity-50"></div>
+          <div class="relative text-center px-6">
+            <div class="flex items-center justify-center gap-2 mb-4">
+              @for (dot of [1, 2, 3]; track dot) {
+                <div
+                  class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-krypton-500/10 border border-krypton-500/20 flex items-center justify-center"
+                  [style.transform]="'rotate(' + (dot - 2) * 8 + 'deg)'"
+                >
+                  <svg class="w-5 h-5 text-krypton-400/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                  </svg>
+                </div>
+              }
+            </div>
+            <p class="font-display text-2xl sm:text-3xl font-bold text-gradient">50+</p>
+            <p class="text-slate-500 text-xs mt-1 uppercase tracking-widest">Projects delivered</p>
+          </div>
+        </div>
+        <div class="p-6 flex flex-col flex-1 items-center text-center justify-center">
+          <h3 class="font-display text-xl sm:text-2xl font-semibold text-white mb-2">
+            And many more&hellip;
+          </h3>
+          <p class="text-slate-400 text-sm leading-relaxed mb-6 max-w-xs">
+            Websites, apps, brochures, posters, and brand systems. We've helped teams across industries bring their ideas to life.
+          </p>
+          <a
+            href="#contact"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-krypton-500/10 border border-krypton-500/20 text-krypton-400 text-sm font-semibold hover:bg-krypton-500/20 hover:text-krypton-300 transition-all duration-200"
+          >
+            Start your project
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- Process Section -->
 <section id="process" class="relative py-24 sm:py-32">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -388,7 +527,7 @@
     <!-- Social Links -->
     <div class="flex items-center justify-center gap-4">
       @for (social of [
-        { label: 'LinkedIn', href: '#', icon: 'linkedin' },
+        { label: 'LinkedIn', href: 'https://www.linkedin.com/in/krypton-tech-3b3073431/', icon: 'linkedin' },
         { label: 'Twitter', href: 'https://x.com/infokrypton', icon: 'twitter' },
         { label: 'Instagram', href: 'https://www.instagram.com/krypton.insta?igsi=MXE5bHV3NHZsa3Jldw==', icon: 'instagram' },
         { label: 'GitHub', href: '#', icon: 'github' }

@@ -42,3 +42,12 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Private client source material
+public/*.pdf
+
+# Portfolio screenshots (kept locally in assets-local/, synced before build)
+public/*screenshot*.png
+public/Brochure_screenshot1.png
+/assets-local/*
+!/assets-local/manifest.json
