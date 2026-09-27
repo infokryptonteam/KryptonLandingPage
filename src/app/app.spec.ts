@@ -20,4 +20,14 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Extraordinary');
   });
+
+  it('should link to The Listening Room', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const link = compiled.querySelector<HTMLAnchorElement>(
+      'a[href="https://thelisteningroom-krypton.blogspot.com/?m=1"]',
+    );
+    expect(link?.target).toBe('_blank');
+  });
 });

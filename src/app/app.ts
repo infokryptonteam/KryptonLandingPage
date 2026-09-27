@@ -5,6 +5,7 @@ import {
   OnDestroy,
   signal,
 } from '@angular/core';
+import type * as THREE from 'three';
 
 interface Service {
   title: string;
@@ -46,9 +47,31 @@ export class App implements AfterViewInit, OnDestroy {
   protected readonly currentYear = new Date().getFullYear();
 
   private observer?: IntersectionObserver;
+  private listeningRoomRenderer?: THREE.WebGLRenderer;
+  private listeningRoomScene?: THREE.Scene;
+  private listeningRoomResizeObserver?: ResizeObserver;
+  private listeningRoomResizeHandler?: () => void;
+  private listeningRoomAnimationFrame?: number;
+  private pointerX = 0;
+  private pointerY = 0;
+  private pageScrollY = 0;
+
+  private readonly handlePointerMove = (event: PointerEvent): void => {
+    this.pointerX = (event.clientX / window.innerWidth) * 2 - 1;
+    this.pointerY = (event.clientY / window.innerHeight) * 2 - 1;
+    document.documentElement.style.setProperty('--cursor-x', `${event.clientX}px`);
+    document.documentElement.style.setProperty('--cursor-y', `${event.clientY}px`);
+    document.documentElement.style.setProperty('--cursor-tilt-x', `${this.pointerX * 2}deg`);
+    document.documentElement.style.setProperty('--cursor-tilt-y', `${this.pointerY * -3}deg`);
+  };
 
   protected readonly navLinks = [
     { label: 'Services', href: '#services' },
+    {
+      label: 'Listening Room',
+      href: 'https://thelisteningroom-krypton.blogspot.com/?m=1',
+      external: true,
+    },
     { label: 'Work', href: '#work' },
     { label: 'About', href: '#about' },
     { label: 'Process', href: '#process' },
@@ -191,6 +214,8 @@ export class App implements AfterViewInit, OnDestroy {
   @HostListener('window:scroll')
   onScroll(): void {
     this.navScrolled.set(window.scrollY > 20);
+    this.pageScrollY = window.scrollY;
+    this.updateScrollMotion();
   }
 
   toggleMobileMenu(): void {
@@ -202,23 +227,182 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
-    );
+    const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+      );
 
-    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach((el) => {
-      this.observer?.observe(el);
-    });
+      revealElements.forEach((el) => this.observer?.observe(el));
+    } else {
+      revealElements.forEach((el) => el.classList.add('visible'));
+    }
+
+    this.pageScrollY = window.scrollY;
+    this.updateScrollMotion();
+    window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
+    this.initializeListeningRoomScene();
   }
 
   ngOnDestroy(): void {
     this.observer?.disconnect();
+    window.removeEventListener('pointermove', this.handlePointerMove);
+    if (this.listeningRoomResizeHandler) {
+      window.removeEventListener('resize', this.listeningRoomResizeHandler);
+    }
+    this.listeningRoomResizeObserver?.disconnect();
+    if (this.listeningRoomAnimationFrame !== undefined) {
+      cancelAnimationFrame(this.listeningRoomAnimationFrame);
+    }
+    this.listeningRoomScene?.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.geometry || !mesh.material) return;
+      mesh.geometry.dispose();
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      materials.forEach((material) => material.dispose());
+    });
+    this.listeningRoomRenderer?.dispose();
+  }
+
+  private async initializeListeningRoomScene(): Promise<void> {
+    const canvas = document.querySelector<HTMLCanvasElement>('#listening-room-scene');
+    if (
+      !canvas ||
+      (typeof WebGLRenderingContext === 'undefined' && typeof WebGL2RenderingContext === 'undefined')
+    ) {
+      return;
+    }
+
+    try {
+      const THREE = await import('three');
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      this.listeningRoomRenderer = renderer;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      this.listeningRoomScene = scene;
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+      camera.position.set(0, 0, 7);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 2));
+      const keyLight = new THREE.PointLight(0x70ffb8, 38);
+      keyLight.position.set(-2, 3, 4);
+      scene.add(keyLight);
+      const rimLight = new THREE.PointLight(0x00e676, 22);
+      rimLight.position.set(3, -2, -1);
+      scene.add(rimLight);
+
+      const record = new THREE.Group();
+      scene.add(record);
+
+      const disc = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.65, 1.65, 0.1, 96),
+        new THREE.MeshStandardMaterial({ color: 0x171d1a, roughness: 0.42, metalness: 0.28 }),
+      );
+      disc.rotation.x = Math.PI / 2;
+      record.add(disc);
+
+      const grooveMaterial = new THREE.MeshStandardMaterial({
+        color: 0x46534c,
+        roughness: 0.55,
+        metalness: 0.3,
+      });
+      [0.78, 0.91, 1.04, 1.17, 1.3, 1.43, 1.54].forEach((radius) => {
+        const groove = new THREE.Mesh(
+          new THREE.TorusGeometry(radius, 0.008, 6, 120),
+          grooveMaterial,
+        );
+        groove.position.z = 0.055;
+        record.add(groove);
+      });
+
+      const label = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.48, 0.48, 0.115, 64),
+        new THREE.MeshStandardMaterial({ color: 0x00b85f, roughness: 0.38, metalness: 0.2 }),
+      );
+      label.rotation.x = Math.PI / 2;
+      label.position.z = 0.01;
+      record.add(label);
+
+      const labelRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.37, 0.009, 6, 80),
+        new THREE.MeshStandardMaterial({ color: 0xb0ffd1, roughness: 0.4, metalness: 0.25 }),
+      );
+      labelRing.position.z = 0.075;
+      record.add(labelRing);
+
+      const spindle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, 0.125, 24),
+        new THREE.MeshStandardMaterial({ color: 0xd5ffe8, metalness: 0.75, roughness: 0.25 }),
+      );
+      spindle.rotation.x = Math.PI / 2;
+      spindle.position.z = 0.015;
+      record.add(spindle);
+
+      const orbit = new THREE.Mesh(
+        new THREE.TorusGeometry(2.05, 0.009, 6, 140),
+        new THREE.MeshBasicMaterial({ color: 0x2dff94, transparent: true, opacity: 0.45 }),
+      );
+      orbit.rotation.set(0.8, 0.35, 0.2);
+      scene.add(orbit);
+
+      const resize = (): void => {
+        const bounds = canvas.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        renderer.setSize(bounds.width, bounds.height, false);
+        camera.aspect = bounds.width / bounds.height;
+        camera.updateProjectionMatrix();
+      };
+      if (typeof ResizeObserver !== 'undefined') {
+        this.listeningRoomResizeObserver = new ResizeObserver(resize);
+        this.listeningRoomResizeObserver.observe(canvas.parentElement ?? canvas);
+      } else {
+        window.addEventListener('resize', resize);
+        this.listeningRoomResizeHandler = resize;
+      }
+      resize();
+
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const clock = new THREE.Clock();
+      const render = (): void => {
+        const elapsed = clock.getElapsedTime();
+        if (!reduceMotion) {
+          const scrollInfluence = Math.min(this.pageScrollY / 6000, 1);
+          record.rotation.x = THREE.MathUtils.lerp(
+            record.rotation.x,
+            this.pointerY * 0.2 + scrollInfluence * 0.05,
+            0.06,
+          );
+          record.rotation.y = THREE.MathUtils.lerp(record.rotation.y, this.pointerX * 0.2, 0.06);
+          record.rotation.z = elapsed * 0.28 + this.pageScrollY * 0.00014;
+          record.position.y =
+            Math.sin(elapsed * 0.7) * 0.08 - this.pointerY * 0.06 + scrollInfluence * 0.1;
+          orbit.rotation.z = elapsed * -0.08 + this.pointerX * 0.04;
+        }
+        renderer.render(scene, camera);
+        if (!reduceMotion) {
+          this.listeningRoomAnimationFrame = requestAnimationFrame(render);
+        }
+      };
+      render();
+    } catch {
+      this.listeningRoomRenderer?.dispose();
+      this.listeningRoomRenderer = undefined;
+    }
+  }
+
+  private updateScrollMotion(): void {
+    document.documentElement.style.setProperty(
+      '--page-scroll-depth',
+      `${-Math.min(this.pageScrollY * 0.035, 180)}px`,
+    );
   }
 }

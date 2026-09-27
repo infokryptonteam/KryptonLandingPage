@@ -25,7 +25,7 @@ async function downloadAsset(url, targetPath) {
   console.log(`[assets] Downloaded ${path.basename(targetPath)} from deploy URL`);
 }
 
-async function syncAsset({ source, target, envUrl }) {
+async function syncAsset({ source, target, envUrl, optional }) {
   const sourcePath = path.join(rootDir, source);
   const targetPath = path.join(rootDir, target);
 
@@ -44,6 +44,11 @@ async function syncAsset({ source, target, envUrl }) {
 
   if (fs.existsSync(targetPath)) {
     console.log(`[assets] Using existing ${path.basename(target)} in public/`);
+    return;
+  }
+
+  if (optional) {
+    console.log(`[assets] Optional ${path.basename(targetPath)} not configured; skipping`);
     return;
   }
 

@@ -29,10 +29,51 @@ html {
 }
 
 body {
+  position: relative;
   font-family: var(--font-body);
   background-color: var(--color-space-900);
   color: #e2e8f0;
   overflow-x: hidden;
+}
+
+.page-motion-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.page-motion-grid {
+  position: absolute;
+  inset: -35%;
+  opacity: 0.18;
+  background-image:
+    linear-gradient(rgba(45, 255, 148, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 255, 148, 0.11) 1px, transparent 1px);
+  background-size: 72px 72px;
+  transform: perspective(900px) rotateX(calc(62deg + var(--cursor-tilt-y, 0deg)))
+    rotateY(var(--cursor-tilt-x, 0deg)) translate3d(0, var(--page-scroll-depth, 0px), 0);
+  transform-origin: center 65%;
+  transition: transform 450ms ease-out;
+  will-change: transform;
+}
+
+.page-motion-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    28rem circle at var(--cursor-x, 50vw) var(--cursor-y, 45vh),
+    rgba(45, 255, 148, 0.1),
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-motion-layer {
+    display: none;
+  }
 }
 
 .font-display {

@@ -1,3 +1,8 @@
+<div class="page-motion-layer" aria-hidden="true">
+  <div class="page-motion-grid"></div>
+  <div class="page-motion-light"></div>
+</div>
+
 <!-- Navigation -->
 <nav
   class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
@@ -25,6 +30,8 @@
         @for (link of navLinks; track link.href) {
           <a
             [href]="link.href"
+            [target]="link.external ? '_blank' : null"
+            [rel]="link.external ? 'noopener noreferrer' : null"
             class="text-sm text-slate-400 hover:text-krypton-400 transition-colors duration-200 font-medium"
           >
             {{ link.label }}
@@ -64,6 +71,8 @@
           @for (link of navLinks; track link.href) {
             <a
               [href]="link.href"
+              [target]="link.external ? '_blank' : null"
+              [rel]="link.external ? 'noopener noreferrer' : null"
               (click)="closeMobileMenu()"
               class="text-slate-300 hover:text-krypton-400 transition-colors py-2 font-medium"
             >
@@ -238,6 +247,44 @@
   </div>
 </section>
 
+<!-- Listening Room Section -->
+<section class="listening-room-section relative py-20 sm:py-28 overflow-hidden">
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div class="reveal-left">
+        <span class="inline-block text-krypton-400 text-sm font-semibold uppercase tracking-widest mb-4">A Space to Be Heard</span>
+        <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
+          The <span class="text-gradient">Listening Room</span>
+        </h2>
+        <p class="text-slate-300 text-lg leading-relaxed mb-5">
+          A peer-to-peer listening session where you can pause, share what's on your mind, and feel heard without judgment.
+        </p>
+        <p class="text-slate-400 leading-relaxed mb-8">
+          Sometimes a thoughtful conversation can make everyday stress feel easier to carry. Connect with a peer for a calm, supportive space to talk and listen.
+        </p>
+        <a
+          href="https://thelisteningroom-krypton.blogspot.com/?m=1"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-shine inline-flex items-center gap-3 px-6 py-3.5 bg-krypton-500 hover:bg-krypton-400 text-space-900 font-semibold rounded-full transition-all duration-200 hover:scale-[1.02]"
+        >
+          Visit The Listening Room
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+
+      <div class="listening-room-visual relative mx-auto w-full max-w-md aspect-square reveal-right" aria-hidden="true">
+        <div class="listening-room-halo"></div>
+        <canvas id="listening-room-scene" class="absolute inset-0 h-full w-full"></canvas>
+        <div class="absolute bottom-[12%] left-1/2 -translate-x-1/2 text-center">
+          <span class="block text-xs uppercase tracking-[0.25em] text-krypton-300/80">Take a moment</span>
+          <span class="block text-sm text-slate-500 mt-1">Listen. Share. Reset.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- About Section -->
 <section id="about" class="relative py-24 sm:py-32 overflow-hidden">
   <div class="absolute inset-0 bg-gradient-to-b from-transparent via-krypton-500/3 to-transparent pointer-events-none"></div>
@@ -367,11 +414,26 @@
                 </div>
               }
               @case ('brochure') {
+                <div class="absolute inset-0 bg-[#f2f0e8] p-6 flex flex-col justify-between text-[#19392b]" aria-hidden="true">
+                  <div class="flex items-center justify-between border-b border-[#19392b]/20 pb-3">
+                    <span class="font-display text-xs font-bold tracking-[0.18em]">VIDYA INTERNATIONAL</span>
+                    <span class="text-[9px] uppercase tracking-widest">Education</span>
+                  </div>
+                  <div class="border-y border-[#19392b]/20 py-5">
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-[#527d62]">A world of possibility</span>
+                    <p class="font-display text-2xl font-bold leading-tight mt-2">Learning that<br />opens doors.</p>
+                  </div>
+                  <div class="flex items-end justify-between text-[9px] uppercase tracking-widest text-[#527d62]">
+                    <span>Discover. Learn. Grow.</span>
+                    <span class="w-8 h-8 rounded-full border border-[#19392b]/30 flex items-center justify-center">VI</span>
+                  </div>
+                </div>
                 <img
                   src="Brochure_screenshot1.png"
                   alt="Brand brochure design for Vidya International"
                   class="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
+                  (error)="$any($event.target).hidden = true"
                 />
               }
             }
@@ -581,7 +643,12 @@
       <!-- Footer Links -->
       <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         @for (link of navLinks; track link.href) {
-          <a [href]="link.href" class="text-sm text-slate-500 hover:text-krypton-400 transition-colors">
+          <a
+            [href]="link.href"
+            [target]="link.external ? '_blank' : null"
+            [rel]="link.external ? 'noopener noreferrer' : null"
+            class="text-sm text-slate-500 hover:text-krypton-400 transition-colors"
+          >
             {{ link.label }}
           </a>
         }
